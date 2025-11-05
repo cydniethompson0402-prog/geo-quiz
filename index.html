@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dein Lern-Check: Interaktives Geographie-Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFF5D6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            color: #2E7D32;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #666666;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4 0%, #2E7D32 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(46, 125, 50, 0.08);
+            border-left: 4px solid #2E7D32;
+            border-radius: 5px;
+        }
+        
+        .score-display span {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #2E7D32;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .quiz-container.active {
+            display: block;
+        }
+        
+        .question-number {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .question-text {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: #333333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 15px;
+            color: #333333;
+            font-weight: 500;
+        }
+        
+        .option:hover:not(.disabled) {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.08);
+        }
+        
+        .option.selected {
+            border-color: #FF6B6B;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: none;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: rgba(78, 205, 196, 0.15);
+            border-left: 4px solid #4ECDC4;
+            color: #2E7D32;
+        }
+        
+        .feedback.incorrect {
+            background: rgba(255, 107, 107, 0.15);
+            border-left: 4px solid #FF6B6B;
+            color: #C1694F;
+        }
+        
+        .feedback-title {
+            font-family: 'Fredoka One', sans-serif;
+            font-weight: 900;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .feedback-text {
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-family: 'Fredoka One', sans-serif;
+            font-weight: 900;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-next {
+            background: #2E7D32;
+            color: white;
+            display: none;
+        }
+        
+        .btn-next.show {
+            display: inline-block;
+        }
+        
+        .btn-next:hover {
+            background: #1f5620;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        }
+        
+        .btn-restart {
+            background: #4ECDC4;
+            color: white;
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .btn-restart.show {
+            display: inline-block;
+        }
+        
+        .btn-restart:hover {
+            background: #3bb8b0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .results-container {
+            display: none;
+            text-align: center;
+        }
+        
+        .results-container.show {
+            display: block;
+        }
+        
+        .results-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .results-title {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: #2E7D32;
+            margin-bottom: 15px;
+        }
+        
+        .results-score {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: #4ECDC4;
+            margin-bottom: 20px;
+        }
+        
+        .results-message {
+            font-size: 18px;
+            color: #333333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .results-details {
+            background: rgba(46, 125, 50, 0.08);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #2E7D32;
+        }
+        
+        .results-detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .results-detail-item:not(:last-child) {
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+        
+        .emoji-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .results-title {
+                font-size: 28px;
+            }
+            
+            .results-score {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Dein Lern-Check: Interaktives Quiz!</h1>
+            <p>Teste dein Wissen mit diesen Multiple-Choice-Fragen und werde zum Geo-Profi!</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        
+        <div class="score-display">
+            <span><span class="emoji-icon">⭐</span>Punkte: <span id="score">0</span>/10</span>
+            <span><span class="emoji-icon">📊</span>Frage: <span id="current-question">1</span>/10</span>
+        </div>
+        
+        <div class="quiz-container active">
+            <div class="question-number" id="question-number">Frage 1 von 10</div>
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="options" id="options-container"></div>
+            
+            <div class="feedback" id="feedback">
+                <div class="feedback-title" id="feedback-title"></div>
+                <p class="feedback-text" id="feedback-text"></p>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-next" id="btn-next">Nächste Frage →</button>
+            </div>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <div class="results-emoji" id="results-emoji"></div>
+            <div class="results-title">Glückwunsch!</div>
+            <div class="results-score" id="results-score"></div>
+            <div class="results-message" id="results-message"></div>
+            
+            <div class="results-details">
+                <div class="results-detail-item">
+                    <span><span class="emoji-icon">✅</span>Richtige Antworten:</span>
+                    <span id="correct-count">0</span>
+                </div>
+                <div class="results-detail-item">
+                    <span><span class="emoji-icon">❌</span>Falsche Antworten:</span>
+                    <span id="wrong-count">0</span>
+                </div>
+                <div class="results-detail-item">
+                    <span><span class="emoji-icon">📈</span>Erfolgsquote:</span>
+                    <span id="percentage">0%</span>
+                </div>
+            </div>
+            
+            <button class="btn-restart show" id="btn-restart">Quiz erneut spielen 🔄</button>
+        </div>
+    </div>
+    
+    <script>
+        const quizData = [
+            {
+                question: "Welche der vier Großlandschaften Deutschlands ist \"flach wie ein Pfannkuchen\"?",
+                options: [
+                    { text: "Die Alpen", correct: false },
+                    { text: "Das Mittelgebirge", correct: false },
+                    { text: "Das Norddeutsche Tiefland", correct: true },
+                    { text: "Das Alpenvorland", correct: false }
+                ],
+                explanation: "Das Norddeutsche Tiefland ist die flachste Region Deutschlands mit einer Höhe von nur etwa 200 Metern. Es erstreckt sich von der Nord- und Ostseeküste bis zur Mitte Deutschlands."
+            },
+            {
+                question: "In welcher Großlandschaft befindet sich der Feldberg, der mit 1493 Metern der höchste Berg dieser Region ist?",
+                options: [
+                    { text: "Das Alpenvorland", correct: false },
+                    { text: "Das Mittelgebirge", correct: true },
+                    { text: "Das Norddeutsche Tiefland", correct: false },
+                    { text: "Die Alpen", correct: false }
+                ],
+                explanation: "Der Feldberg liegt im Schwarzwald, das zum Mittelgebirge gehört. Mit 1493 Metern ist er der höchste Berg des Schwarzwaldes und eine beliebte Destination für Wanderer und Skifahrer."
+            },
+            {
+                question: "Welcher Berg ist der höchste Deutschlands und welche Höhe hat er?",
+                options: [
+                    { text: "Der Brocken mit 1141 Metern", correct: false },
+                    { text: "Der Feldberg mit 1493 Metern", correct: false },
+                    { text: "Die Zugspitze mit 2962 Metern", correct: true },
+                    { text: "Der Watzmann mit 2713 Metern", correct: false }
+                ],
+                explanation: "Die Zugspitze ist mit 2962 Metern Deutschlands höchster Berg und liegt in den Alpen an der Grenze zu Österreich. Sie ist ein beliebtes Ziel für Bergsteiger und Skifahrer."
+            },
+            {
+                question: "Wie viele Bundesländer hat Deutschland und wie viele Nachbarländer grenzen an Deutschland?",
+                options: [
+                    { text: "15 Bundesländer und 8 Nachbarländer", correct: false },
+                    { text: "16 Bundesländer und 9 Nachbarländer", correct: true },
+                    { text: "14 Bundesländer und 7 Nachbarländer", correct: false },
+                    { text: "16 Bundesländer und 10 Nachbarländer", correct: false }
+                ],
+                explanation: "Deutschland besteht aus 16 Bundesländern und hat 9 Nachbarländer (Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien und Niederlande). Das ist ein Rekord in der EU!"
+            },
+            {
+                question: "Welche der folgenden Länder gehören zu Deutschlands westlichen Nachbarländern?",
+                options: [
+                    { text: "Polen und Tschechien", correct: false },
+                    { text: "Dänemark und Niederlande", correct: false },
+                    { text: "Frankreich und Luxemburg", correct: true },
+                    { text: "Österreich und Schweiz", correct: false }
+                ],
+                explanation: "Frankreich und Luxemburg sind Deutschlands westliche Nachbarländer. Im Westen und Nordwesten grenzen auch noch Belgien und die Niederlande an Deutschland."
+            },
+            {
+                question: "Welche Himmelsrichtung befindet sich auf den meisten Karten immer ganz oben?",
+                options: [
+                    { text: "Süden", correct: false },
+                    { text: "Osten", correct: false },
+                    { text: "Norden", correct: true },
+                    { text: "Westen", correct: false }
+                ],
+                explanation: "Nach Konvention zeigen die meisten Karten nach Norden. Das bedeutet: Norden oben, Süden unten, Osten rechts und Westen links."
+            },
+            {
+                question: "Wie viele Kontinente und Ozeane gibt es auf der Erde?",
+                options: [
+                    { text: "6 Kontinente und 4 Ozeane", correct: false },
+                    { text: "7 Kontinente und 5 Ozeane", correct: true },
+                    { text: "5 Kontinente und 6 Ozeane", correct: false },
+                    { text: "7 Kontinente und 4 Ozeane", correct: false }
+                ],
+                explanation: "Es gibt 7 Kontinente (Asien, Afrika, Nordamerika, Südamerika, Europa, Australien, Antarktis) und 5 Ozeane (Pazifischer, Atlantischer, Indischer, Arktischer und Südlicher Ozean)."
+            },
+            {
+                question: "Welcher Ozean ist der größte und tiefste auf der Erde?",
+                options: [
+                    { text: "Der Atlantische Ozean", correct: false },
+                    { text: "Der Indische Ozean", correct: false },
+                    { text: "Der Arktische Ozean", correct: false },
+                    { text: "Der Pazifische Ozean", correct: true }
+                ],
+                explanation: "Der Pazifische Ozean ist der größte und tiefste Ozean der Erde. Er ist so groß wie alle Kontinente zusammen und bedeckt etwa 46% der Meeresoberfläche."
+            },
+            {
+                question: "Was ist die Hauptursache für Ebbe und Flut?",
+                options: [
+                    { text: "Der Wind", correct: false },
+                    { text: "Die Erdrotation", correct: false },
+                    { text: "Die Anziehungskraft des Mondes", correct: true },
+                    { text: "Temperaturunterschiede im Meer", correct: false }
+                ],
+                explanation: "Der Mond zieht mit seiner Anziehungskraft das Wasser der Erde an. Wenn der Mond über einer Stelle der Erde ist, zieht er das Wasser nach oben – das ist Flut!"
+            },
+            {
+                question: "Was beschreibt das Phänomen der \"Ebbe\"?",
+                options: [
+                    { text: "Das Meerwasser steigt an und kommt näher an den Strand.", correct: false },
+                    { text: "Der Meeresspiegel bleibt stabil.", correct: false },
+                    { text: "Das Meerwasser sinkt ab und zieht sich zurück.", correct: true },
+                    { text: "Es entstehen große Wellen am Strand.", correct: false }
+                ],
+                explanation: "Ebbe ist das Niedrigwasser, wenn der Meeresspiegel sinkt und sich das Wasser zurückzieht. An der Nordseeküste kannst du bei Ebbe im Wattenmeer spazieren gehen!"
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let selectedOption = null;
+        
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            document.getElementById('question-number').textContent = `Frage ${currentQuestion + 1} von ${quizData.length}`;
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = `${String.fromCharCode(65 + index)}) ${option.text}`;
+                optionDiv.addEventListener('click', () => selectOption(index, option));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('btn-next').classList.remove('show');
+            answered = false;
+            selectedOption = null;
+            
+            updateProgressBar();
+        }
+        
+        function selectOption(index, option) {
+            if (answered) return;
+            
+            answered = true;
+            selectedOption = index;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            const feedbackDiv = document.getElementById('feedback');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            const question = quizData[currentQuestion];
+            
+            if (option.correct) {
+                score++;
+                feedbackDiv.classList.add('correct');
+                feedbackTitle.textContent = '✅ Richtig!';
+                feedbackText.textContent = question.explanation;
+            } else {
+                feedbackDiv.classList.add('incorrect');
+                feedbackTitle.textContent = '❌ Leider falsch!';
+                const correctOption = question.options.find(opt => opt.correct);
+                feedbackText.textContent = `Die richtige Antwort ist: ${correctOption.text}. ${question.explanation}`;
+            }
+            
+            feedbackDiv.classList.add('show');
+            document.getElementById('btn-next').classList.add('show');
+            document.getElementById('score').textContent = score;
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+        
+        function showResults() {
+            document.querySelector('.quiz-container').classList.remove('active');
+            document.getElementById('results-container').classList.add('show');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            const wrong = quizData.length - score;
+            
+            document.getElementById('results-score').textContent = `${score} / ${quizData.length}`;
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('wrong-count').textContent = wrong;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            
+            let emoji, message;
+            if (percentage === 100) {
+                emoji = '🏆';
+                message = 'Perfekt! Du bist ein echter Geo-Profi! Du hast alle Fragen richtig beantwortet. Großartig!';
+            } else if (percentage >= 80) {
+                emoji = '⭐';
+                message = 'Sehr gut! Du hast die meisten Fragen richtig beantwortet. Du kennst dich in Geographie gut aus!';
+            } else if (percentage >= 60) {
+                emoji = '👍';
+                message = 'Gut gemacht! Du hast mehr als die Hälfte richtig. Mit ein bisschen mehr Üben wirst du noch besser!';
+            } else if (percentage >= 40) {
+                emoji = '💪';
+                message = 'Du machst Fortschritte! Schau dir die Themen noch einmal an und versuche es nochmal!';
+            } else {
+                emoji = '📚';
+                message = 'Kein Problem! Geographie ist nicht so einfach. Lese den Lernleitfaden nochmal durch und versuche es später erneut!';
+            }
+            
+            document.getElementById('results-emoji').textContent = emoji;
+            document.getElementById('results-message').textContent = message;
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            selectedOption = null;
+            
+            document.querySelector('.quiz-container').classList.add('active');
+            document.getElementById('results-container').classList.remove('show');
+            
+            loadQuestion();
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.querySelector('.progress-fill').style.width = progress + '%';
+        }
+        
+        document.getElementById('btn-next').addEventListener('click', nextQuestion);
+        document.getElementById('btn-restart').addEventListener('click', restartQuiz);
+        
+        // Load first question
+        loadQuestion();
+    </script>
+</body>
+</html>
